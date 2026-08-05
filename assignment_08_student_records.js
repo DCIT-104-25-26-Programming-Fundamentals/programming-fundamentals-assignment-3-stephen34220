@@ -85,3 +85,102 @@
 // =============================================================================
 
 
+const readlineSync = require('readline-sync');
+const students = [];
+function calculateStudentAverage(scores) {
+    if (scores.length === 0) return 0;
+    let sum = 0;
+    for (let i = 0; i < scores.length; i++) {
+        sum += scores[i];
+    }
+    return sum / scores.length;
+}
+function addStudent() {
+    const name = readlineSync.question('Student name: ');
+    const id = readlineSync.questionInt('Student ID: ');    
+    const existingStudent = students.find(s => s.id === id);
+    if (existingStudent) {
+        console.log(`Error: A student with ID ${id} already exists.`);
+        return;
+    }
+    const numScores = readlineSync.questionInt('How many scores? ');
+    const scores = [];
+    for (let i = 1; i <= numScores; i++) {
+        const score = readlineSync.questionFloat(`Enter score ${i}: `);
+        scores.push(score);
+    }
+    const studentObj = {
+        name: name,
+        id: id,
+        scores: scores
+    };
+    students.push(studentObj);
+    console.log(`Student "${name}" added successfully.`);
+}
+function displayAllStudents() {
+    if (students.length === 0) {
+        console.log('\nNo student records available.');
+        return;
+    }
+    console.log('\n================================================================');
+    console.log('ID\t\tNAME\t\tSCORES\t\tAVERAGE');
+    console.log('----------------------------------------------------------------');
+    for (let i = 0; i < students.length; i++) {
+        const student = students[i];
+        const avg = calculateStudentAverage(student.scores);
+        const scoresString = student.scores.join(', ');
+        console.log(`${student.id}\t${student.name}\t[${scoresString}]\t${avg.toFixed(2)}`);
+    }
+    console.log('================================================================');
+}
+function showStudentAverage() {
+    if (students.length === 0) {
+        console.log('\nNo student records available.');
+        return;
+    }
+    const searchId = readlineSync.questionInt('Enter student ID: ');
+    let foundStudent = null;
+    for (let i = 0; i < students.length; i++) {
+        if (students[i].id === searchId) {
+            foundStudent = students[i];
+            break;
+        }
+    }
+    if (foundStudent) {
+        const avg = calculateStudentAverage(foundStudent.scores);
+        console.log(`${foundStudent.name}'s average score: ${avg.toFixed(2)}`);
+    } else {
+        console.log(`Error: Student with ID ${searchId} not found.`);
+    }
+}
+function main() {
+    let running = true;
+    while (running) {
+        console.log('\n================================');
+        console.log('   STUDENT RECORD SYSTEM MENU   ');
+        console.log('================================');
+        console.log('1. Add student');
+        console.log('2. Display all students');
+        console.log('3. Calculate average score');
+        console.log('4. Quit');
+        const choice = readlineSync.questionInt('Enter your choice (1-4): ');
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
+            case 2:
+                displayAllStudents();
+                break;
+            case 3:
+                showStudentAverage();
+                break;
+            case 4:
+                console.log('Goodbye!');
+                running = false;
+                break;
+            default:
+                console.log('Invalid choice. Please enter a number between 1 and 4.');
+        }
+    }
+}
+main();

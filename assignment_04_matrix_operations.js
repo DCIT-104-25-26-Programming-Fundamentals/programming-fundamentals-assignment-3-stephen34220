@@ -67,6 +67,110 @@
 // =============================================================================
 // YOUR CODE BELOW — remove the // symbols from the scaffold and fill it in
 // =============================================================================
-
 const readlineSync = require('readline-sync');
+function readMatrix(rows, cols, matrixName = 'Matrix') {
+    console.log(`\nEnter values for ${matrixName} (${rows}x${cols}):`);
+    const matrix = [];
+    for (let i = 0; i < rows; i++) {
+        const input = readlineSync.question(`Enter row ${i + 1}: `);
+        const row = input.trim().split(/\s+/).map(Number);
+        
+        if (row.length !== cols) {
+            console.log(`Error: Expected ${cols} numbers, but got ${row.length}. Please re-enter.`);
+            i--; // Retry this row
+            continue;
+        }
+        matrix.push(row);
+    }
+    return matrix;
+}
+function printMatrix(matrix) {
+    for (let i = 0; i < matrix.length; i++) {
+        console.log(matrix[i].join('\t'));
+    }
+}
+function transposeMatrix(matrix) {
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const result = [];
+    for (let j = 0; j < cols; j++) {
+        const newRow = [];
+        for (let i = 0; i < rows; i++) {
+            newRow.push(matrix[i][j]);
+        }
+        result.push(newRow);
+    }
+    return result;
+}
+function addMatrices(matrixA, matrixB) {
+    const rows = matrixA.length;
+    const cols = matrixA[0].length;
+    const result = [];
+    for (let i = 0; i < rows; i++) {
+        const row = [];
+        for (let j = 0; j < cols; j++) {
+            row.push(matrixA[i][j] + matrixB[i][j]);
+        }
+        result.push(row);
+    }
+    return result;
+}
+function multiplyMatrices(matrixA, matrixB) {
+    const rowsA = matrixA.length;
+    const colsA = matrixA[0].length;
+    const colsB = matrixB[0].length;
+    const result = [];
+    for (let i = 0; i < rowsA; i++) {
+        const row = [];
+        for (let j = 0; j < colsB; j++) {
+            let sum = 0;
+            for (let k = 0; k < colsA; k++) {
+                sum += matrixA[i][k] * matrixB[k][j];
+            }
+            row.push(sum);
+        }
+        result.push(row);
+    }
+    return result;
+}
+function main() {
+    console.log("=== MATRIX OPERATIONS ===");
+    console.log("1. Transpose a Matrix");
+    console.log("2. Add Two Matrices");
+    console.log("3. Multiply Two Matrices");
+    const choice = readlineSync.questionInt("\nSelect operation (1-3): ");
+    if (choice === 1) {
+        const rows = readlineSync.questionInt('Enter number of rows: ');
+        const cols = readlineSync.questionInt('Enter number of columns: ');
+        const matrix = readMatrix(rows, cols, 'Original Matrix');
+        console.log('\nOriginal Matrix:');
+        printMatrix(matrix);
+        console.log('\nTransposed Matrix:');
+        printMatrix(transposeMatrix(matrix));
+    } else if (choice === 2) {
+        const rows = readlineSync.questionInt('Enter number of rows: ');
+        const cols = readlineSync.questionInt('Enter number of columns: ');
+        
+        const matrixA = readMatrix(rows, cols, 'Matrix A');
+        const matrixB = readMatrix(rows, cols, 'Matrix B');
 
+        console.log('\nMatrix A + Matrix B:');
+        printMatrix(addMatrices(matrixA, matrixB));
+
+    } else if (choice === 3) {
+        const rowsA = readlineSync.questionInt('Enter number of rows for Matrix A: ');
+        const colsA = readlineSync.questionInt('Enter number of columns for Matrix A: ');
+        const colsB = readlineSync.questionInt('Enter number of columns for Matrix B: ');
+
+        console.log(`\nNote: Matrix B must have ${colsA} rows so columns(A) == rows(B).`);
+        const matrixA = readMatrix(rowsA, colsA, 'Matrix A');
+        const matrixB = readMatrix(colsA, colsB, 'Matrix B');
+
+        console.log('\nMatrix A x Matrix B:');
+        printMatrix(multiplyMatrices(matrixA, matrixB));
+
+    } else {
+        console.log("Invalid selection. Exiting program.");
+    }
+}
+main();

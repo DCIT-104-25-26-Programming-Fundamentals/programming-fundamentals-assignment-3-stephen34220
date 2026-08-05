@@ -82,3 +82,69 @@
 // =============================================================================
 
 
+const readlineSync = require('readline-sync');
+const tasks = [];
+function addTask() {
+    const taskDescription = readlineSync.question('Enter task: ');
+    if (taskDescription.trim() === '') {
+        console.log('Task description cannot be empty.');
+        return;
+    }
+    tasks.push(taskDescription);
+    console.log(`Task added: "${taskDescription}"`);
+}
+function viewTasks() {
+    if (tasks.length === 0) {
+        console.log('Your to-do list is empty.');
+        return;
+    }
+    console.log('\nYour Tasks:');
+    for (let i = 0; i < tasks.length; i++) {
+        console.log(`${i + 1}. ${tasks[i]}`);
+    }
+}
+function deleteTask() {
+    if (tasks.length === 0) {
+        console.log('No tasks available to delete.');
+        return;
+    }
+    viewTasks();
+    const taskNum = readlineSync.questionInt('Enter task number to delete: ');
+    if (taskNum < 1 || taskNum > tasks.length) {
+        console.log('Error: Invalid task number.');
+        return;
+    }
+    const removedTask = tasks.splice(taskNum - 1, 1);
+    console.log(`Task "${removedTask[0]}" has been removed.`);
+}
+function main() {
+    let running = true;
+    while (running) {
+        console.log('\n============================');
+        console.log('       TO-DO LIST MENU      ');
+        console.log('============================');
+        console.log('1. Add task');
+        console.log('2. View tasks');
+        console.log('3. Delete task');
+        console.log('4. Quit');
+        const choice = readlineSync.questionInt('Enter your choice (1-4): ');
+        switch (choice) {
+            case 1:
+                addTask();
+                break;
+            case 2:
+                viewTasks();
+                break;
+            case 3:
+                deleteTask();
+                break;
+            case 4:
+                console.log('Goodbye!');
+                running = false;
+                break;
+            default:
+                console.log('Invalid choice. Please enter a number between 1 and 4.');
+        }
+    }
+}
+main();

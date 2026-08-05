@@ -60,3 +60,42 @@
 // =============================================================================
 
 
+const readlineSync = require('readline-sync');
+function printSingleTable(num) {
+    console.log(`\nMultiplication Table for ${num}:`);
+    for (let i = 1; i <= 12; i++) {
+        console.log(`${num}  x  ${i}\t=  ${num * i}`);
+    }
+}
+function printTablesUpToN(n) {
+    for (let i = 1; i <= n; i++) {
+        printSingleTable(i);
+        if (i < n) {
+            console.log('---------------------------');
+        }
+    }
+}
+function main() {
+    console.log("=== MULTIPLICATION TABLE GENERATOR ===");
+    console.log("1. Single Multiplication Table");
+    console.log("2. Tables from 1 to N");
+    const option = readlineSync.questionInt("\nChoose option (1 or 2): ");
+    if (option === 1) {
+        const num = readlineSync.questionInt('\nEnter a number: ');
+        if (num <= 0) {
+            console.log('Error: Please enter a positive integer.');
+            return;
+        }
+        printSingleTable(num);
+    } else if (option === 2) {
+        const n = readlineSync.questionInt('\nEnter N (tables from 1 to N): ');
+        if (n <= 0) {
+            console.log('Error: Please enter a positive integer.');
+            return;
+        }
+        printTablesUpToN(n);
+    } else {
+        console.log('Error: Invalid option selected.');
+    }
+}
+main();
